@@ -77,3 +77,26 @@ public static class ConsentApi
     public static async Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
 }
+
+public static class EmergencyApi
+{
+    public const string Justification = "Paciente inconsciente ingresado por emergencia, sin acompañantes.";
+
+    public static Task<HttpResponseMessage> ActivateEmergencyAccessAsync(
+        this HttpClient professionalClient,
+        Guid patientId,
+        string password = FakeIdentityDirectory.ValidPassword,
+        string reason = "UNCONSCIOUS_PATIENT") =>
+        System.Net.Http.Json.HttpClientJsonExtensions.PostAsJsonAsync(
+            professionalClient,
+            "/api/v1/emergency-accesses",
+            new { patientId, reason, justification = Justification, password },
+            ConsentApi.Cancellation);
+
+    public static async Task<Guid> CreateEmergencyAccessAsync(this ConsentApiFactory factory, TestStaff professional, TestPatient patient)
+    {
+        var response = await factory.ClientFor(professional).ActivateEmergencyAccessAsync(patient.PatientId);
+        Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
+        return (await response.ReadJsonAsync()).GetProperty("emergencyAccessId").GetGuid();
+    }
+}

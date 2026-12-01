@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SaludConecta.Consent.Domain.AccessRequests;
 using SaludConecta.Consent.Domain.Consents;
+using SaludConecta.Consent.Domain.Emergency;
 using SaludConecta.Consent.Domain.Integrity;
 using SaludConecta.Consent.Infrastructure.Persistence.ReadModels;
 using SaludConecta.Consent.Infrastructure.Messaging;
@@ -14,6 +15,8 @@ public sealed class ConsentDbContext(DbContextOptions<ConsentDbContext> options)
     public DbSet<ConsentEvent> ConsentEvents => Set<ConsentEvent>();
 
     public DbSet<ConsentProjection> Consents => Set<ConsentProjection>();
+
+    public DbSet<EmergencyAccess> EmergencyAccesses => Set<EmergencyAccess>();
 
     public DbSet<EvidenceEntry> EvidenceEntries => Set<EvidenceEntry>();
 

@@ -6,6 +6,7 @@ using SaludConecta.Consent.Application.Abstractions;
 using SaludConecta.Consent.Application.Consents;
 using SaludConecta.Consent.Application.Integrity;
 using SaludConecta.Consent.Domain.Consents;
+using SaludConecta.Consent.Domain.Emergency;
 using SaludConecta.Consent.Domain.Integrity;
 using SaludConecta.Consent.Infrastructure.Iam;
 using SaludConecta.Consent.Infrastructure.Integrity;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IConsentEventStore, ConsentEventStore>();
         services.AddScoped<IConsentRepository, ConsentRepository>();
         services.AddScoped<IConsentReadModel, ConsentReadModel>();
+        services.AddScoped<IEmergencyAccessRepository, EmergencyAccessRepository>();
         services.Configure<ConsentExpirationOptions>(configuration.GetSection(ConsentExpirationOptions.SectionName));
         if (configuration.GetValue(ConsentExpirationOptions.SectionName + ":Enabled", true))
         {
