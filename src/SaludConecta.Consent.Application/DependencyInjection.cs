@@ -24,6 +24,7 @@ public static class DependencyInjection
         }
 
         services.AddScoped<PeopleResolver>();
+        services.AddScoped<Notifications.NotificationOutlet>();
         return services;
     }
 }

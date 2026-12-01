@@ -154,7 +154,8 @@ public interface IEmergencyAccessRepository
     /// <summary>Emergency accesses of the professional over the patient that are in force now.</summary>
     Task<IReadOnlyList<EmergencyAccess>> ListActiveAsync(Guid professionalId, Guid patientId, DateTimeOffset now, CancellationToken cancellationToken);
 
-    Task<int> CountStartedSinceAsync(Guid professionalId, DateTimeOffset since, CancellationToken cancellationToken);
+    /// <summary>Accesses of the professional that started in (from, to].</summary>
+    Task<int> CountStartedBetweenAsync(Guid professionalId, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken);
 
     Task<(IReadOnlyList<EmergencyAccess> Items, int Total)> ListByEstablishmentAsync(
         Guid establishmentId,

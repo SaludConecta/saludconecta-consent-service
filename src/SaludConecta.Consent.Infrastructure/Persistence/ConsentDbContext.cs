@@ -4,6 +4,7 @@ using SaludConecta.Consent.Domain.Audit;
 using SaludConecta.Consent.Domain.Consents;
 using SaludConecta.Consent.Domain.Emergency;
 using SaludConecta.Consent.Domain.Integrity;
+using SaludConecta.Consent.Domain.Notifications;
 using SaludConecta.Consent.Domain.Professionals;
 using SaludConecta.Consent.Infrastructure.Persistence.ReadModels;
 using SaludConecta.Consent.Infrastructure.Messaging;
@@ -23,6 +24,10 @@ public sealed class ConsentDbContext(DbContextOptions<ConsentDbContext> options)
     public DbSet<AccessRecord> AccessRecords => Set<AccessRecord>();
 
     public DbSet<ProfessionalDeactivation> ProfessionalDeactivations => Set<ProfessionalDeactivation>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<DeviceRegistration> DeviceRegistrations => Set<DeviceRegistration>();
 
     public DbSet<EvidenceEntry> EvidenceEntries => Set<EvidenceEntry>();
 

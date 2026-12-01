@@ -5,3 +5,6 @@ public sealed record AccessRecordedEvent(Guid RecordId, Guid PatientId, Guid Act
 
 /// <summary>Consumed from IAM (events/events.md): payload of ProfessionalDeactivatedEvent.</summary>
 public sealed record ProfessionalDeactivatedPayload(Guid AccountId, Guid EstablishmentId, DateTimeOffset DeactivatedAt);
+
+/// <summary>Consumed from Alerts (events/events.md): payload of AlertGeneratedEvent.</summary>
+public sealed record AlertGeneratedPayload(Guid AlertId, Guid PatientId, string? RuleId, int? RuleVersion, string? Priority);

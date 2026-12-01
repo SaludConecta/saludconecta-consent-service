@@ -34,6 +34,9 @@ public interface IConsentReadModel
     /// <summary>Consents of the professional over the patient that are ACTIVE now.</summary>
     Task<IReadOnlyList<ConsentSummary>> ListActiveAsync(Guid professionalId, Guid patientId, DateTimeOffset now, CancellationToken cancellationToken);
 
+    /// <summary>Professionals holding a consent in force over the patient (high-priority alert notifications).</summary>
+    Task<IReadOnlyList<Guid>> ListProfessionalsWithActiveConsentAsync(Guid patientId, DateTimeOffset now, CancellationToken cancellationToken);
+
     /// <summary>Every consent of the professional over the patient, most recent first.</summary>
     Task<IReadOnlyList<ConsentSummary>> ListForPairAsync(Guid professionalId, Guid patientId, DateTimeOffset now, CancellationToken cancellationToken);
 

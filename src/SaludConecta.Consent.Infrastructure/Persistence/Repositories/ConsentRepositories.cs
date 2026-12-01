@@ -178,6 +178,20 @@ internal sealed class ConsentReadModel(ConsentDbContext dbContext) : IConsentRea
         return rows.Select(row => ToSummary(row, now)).ToList();
     }
 
+    public async Task<IReadOnlyList<Guid>> ListProfessionalsWithActiveConsentAsync(
+        Guid patientId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken) =>
+        await dbContext.Consents
+            .AsNoTracking()
+            .Where(consent => consent.PatientId == patientId
+                              && consent.Status == Active
+                              && consent.ValidFrom <= now
+                              && consent.ValidUntil > now)
+            .Select(consent => consent.ProfessionalId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<ConsentSummary>> ListForPairAsync(
         Guid professionalId,
         Guid patientId,

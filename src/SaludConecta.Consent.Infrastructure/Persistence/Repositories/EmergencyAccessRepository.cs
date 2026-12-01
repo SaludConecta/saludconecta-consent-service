@@ -24,9 +24,11 @@ internal sealed class EmergencyAccessRepository(ConsentDbContext dbContext) : IE
             .OrderByDescending(emergencyAccess => emergencyAccess.EndsAt)
             .ToListAsync(cancellationToken);
 
-    public Task<int> CountStartedSinceAsync(Guid professionalId, DateTimeOffset since, CancellationToken cancellationToken) =>
+    public Task<int> CountStartedBetweenAsync(Guid professionalId, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) =>
         dbContext.EmergencyAccesses.CountAsync(
-            emergencyAccess => emergencyAccess.ProfessionalId == professionalId && emergencyAccess.StartsAt >= since,
+            emergencyAccess => emergencyAccess.ProfessionalId == professionalId
+                               && emergencyAccess.StartsAt > from
+                               && emergencyAccess.StartsAt <= to,
             cancellationToken);
 
     public async Task<(IReadOnlyList<EmergencyAccess> Items, int Total)> ListByEstablishmentAsync(

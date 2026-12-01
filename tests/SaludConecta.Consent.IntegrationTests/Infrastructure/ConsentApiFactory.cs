@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using SaludConecta.Consent.Application.Abstractions;
+using SaludConecta.Consent.Application.Notifications;
 using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
 
@@ -30,6 +31,8 @@ public sealed class ConsentApiFactory : WebApplicationFactory<Program>, IAsyncLi
         .Build();
 
     public FakeIdentityDirectory Identity { get; } = new();
+
+    public PushCapture Push { get; } = new();
 
     public string RabbitHost => _rabbitMq.Hostname;
 
@@ -78,6 +81,8 @@ public sealed class ConsentApiFactory : WebApplicationFactory<Program>, IAsyncLi
             services.RemoveAll<ICredentialVerifier>();
             services.AddSingleton<IIdentityDirectory>(Identity);
             services.AddSingleton<ICredentialVerifier>(Identity);
+            services.RemoveAll<IPushNotificationSender>();
+            services.AddSingleton<IPushNotificationSender>(Push);
 
             var configuration = new OpenIdConnectConfiguration();
             configuration.SigningKeys.Add(TestJwt.SigningKey);
