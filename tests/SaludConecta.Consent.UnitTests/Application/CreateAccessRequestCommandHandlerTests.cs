@@ -6,6 +6,7 @@ using SaludConecta.Consent.Application.IntegrationEvents;
 using SaludConecta.Consent.Domain.AccessRequests;
 using SaludConecta.Consent.Domain.Consents;
 using SaludConecta.Consent.Domain.Integrity;
+using SaludConecta.Consent.Domain.Professionals;
 using static SaludConecta.Consent.UnitTests.Domain.ConsentTestData;
 
 namespace SaludConecta.Consent.UnitTests.Application;
@@ -15,6 +16,7 @@ public sealed class CreateAccessRequestCommandHandlerTests
     private readonly Mock<IAccessRequestRepository> _requests = new();
     private readonly Mock<IConsentEventStore> _eventStore = new();
     private readonly Mock<IConsentReadModel> _consents = new();
+    private readonly Mock<IProfessionalDeactivationRepository> _deactivations = new();
     private readonly TransactionSpy _transaction = new();
 
     public CreateAccessRequestCommandHandlerTests()
@@ -85,6 +87,15 @@ public sealed class CreateAccessRequestCommandHandlerTests
         Assert.True(exception.Errors.ContainsKey("patientId"));
     }
 
+    [Fact]
+    public async Task Should_Forbid_When_ProfessionalIsDeactivated()
+    {
+        _deactivations.Setup(d => d.IsDeactivatedAsync(ProfessionalId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => CreateHandler().HandleAsync(ValidCommand(), CancellationToken.None));
+        _requests.Verify(r => r.Add(It.IsAny<AccessRequest>()), Times.Never);
+    }
+
     private static CreateAccessRequestCommand ValidCommand() => new(
         ProfessionalId,
         EstablishmentId,
@@ -102,6 +113,7 @@ public sealed class CreateAccessRequestCommandHandlerTests
             _eventStore.Object,
             _consents.Object,
             directory.Object,
+            _deactivations.Object,
             _transaction,
             _transaction,
             _transaction.UnitOfWork.Object,

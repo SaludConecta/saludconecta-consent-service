@@ -92,6 +92,77 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                     b.ToTable("access_requests", (string)null);
                 });
 
+            modelBuilder.Entity("SaludConecta.Consent.Domain.Audit.AccessRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AccessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accessed_at");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("ActorRole")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("actor_role");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("category");
+
+                    b.Property<Guid?>("ConsentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("consent_id");
+
+                    b.Property<Guid?>("EmergencyAccessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("emergency_access_id");
+
+                    b.Property<Guid?>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<string>("LegalBasis")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("legal_basis");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("ResourceDescription")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("resource_description");
+
+                    b.Property<string>("ResourceIds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("resource_ids");
+
+                    b.HasKey("Id")
+                        .HasName("pk_access_records");
+
+                    b.HasIndex("ActorId")
+                        .HasDatabaseName("ix_access_records_actor_id");
+
+                    b.HasIndex("PatientId", "AccessedAt")
+                        .HasDatabaseName("ix_access_records_patient_id_accessed_at");
+
+                    b.ToTable("access_records", (string)null);
+                });
+
             modelBuilder.Entity("SaludConecta.Consent.Domain.Consents.ConsentEvent", b =>
                 {
                     b.Property<Guid>("EventId")
@@ -330,6 +401,26 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_evidence_entries_subject_type_subject_id");
 
                     b.ToTable("evidence_entries", (string)null);
+                });
+
+            modelBuilder.Entity("SaludConecta.Consent.Domain.Professionals.ProfessionalDeactivation", b =>
+                {
+                    b.Property<Guid>("ProfessionalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("professional_id");
+
+                    b.Property<DateTimeOffset>("DeactivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deactivated_at");
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.HasKey("ProfessionalId")
+                        .HasName("pk_professional_deactivations");
+
+                    b.ToTable("professional_deactivations", (string)null);
                 });
 
             modelBuilder.Entity("SaludConecta.Consent.Infrastructure.Messaging.InboxMessage", b =>

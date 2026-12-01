@@ -4,9 +4,11 @@ using SaludConecta.Consent.Application.Consents;
 using SaludConecta.Consent.Application.Exceptions;
 using SaludConecta.Consent.Application.Integrity;
 using SaludConecta.Consent.Application.People;
+using SaludConecta.Consent.Application.Professionals;
 using SaludConecta.Consent.Domain.AccessRequests;
 using SaludConecta.Consent.Domain.Common;
 using SaludConecta.Consent.Domain.Consents;
+using SaludConecta.Consent.Domain.Professionals;
 using SaludConecta.Consent.Domain.Shared;
 
 namespace SaludConecta.Consent.Application.AccessRequests;
@@ -26,6 +28,7 @@ public sealed class CreateAccessRequestCommandHandler(
     IConsentEventStore eventStore,
     IConsentReadModel consents,
     IIdentityDirectory directory,
+    IProfessionalDeactivationRepository deactivations,
     IEvidenceRecorder evidence,
     IIntegrationEventOutbox outbox,
     IUnitOfWork unitOfWork,
@@ -54,6 +57,7 @@ public sealed class CreateAccessRequestCommandHandler(
         var hours = Capture(errors, () => Domain.AccessRequests.ValidityHours.Validate(command.ValidityHours));
         var justification = Capture(errors, () => AccessJustification.Create(command.Justification));
         errors.ThrowIfAny();
+        await deactivations.EnsureActiveAsync(command.ProfessionalId, cancellationToken);
 
         var patientId = command.PatientId!.Value;
         if (await directory.FindUserAsync(patientId, cancellationToken) is not { PatientId: not null })

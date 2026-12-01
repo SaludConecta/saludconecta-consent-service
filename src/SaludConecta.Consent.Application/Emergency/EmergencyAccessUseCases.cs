@@ -3,8 +3,10 @@ using SaludConecta.Consent.Application.Common;
 using SaludConecta.Consent.Application.Exceptions;
 using SaludConecta.Consent.Application.IntegrationEvents;
 using SaludConecta.Consent.Application.People;
+using SaludConecta.Consent.Application.Professionals;
 using SaludConecta.Consent.Domain.Common;
 using SaludConecta.Consent.Domain.Emergency;
+using SaludConecta.Consent.Domain.Professionals;
 using SaludConecta.Consent.Domain.Shared;
 
 namespace SaludConecta.Consent.Application.Emergency;
@@ -41,6 +43,7 @@ public sealed class CreateEmergencyAccessCommandHandler(
     IEmergencyAccessRepository emergencyAccesses,
     IIdentityDirectory directory,
     ICredentialVerifier credentials,
+    IProfessionalDeactivationRepository deactivations,
     IIntegrationEventOutbox outbox,
     IUnitOfWork unitOfWork,
     PeopleResolver people,
@@ -83,6 +86,7 @@ public sealed class CreateEmergencyAccessCommandHandler(
         }
 
         errors.ThrowIfAny();
+        await deactivations.EnsureActiveAsync(command.ProfessionalId, cancellationToken);
 
         var patientId = command.PatientId!.Value;
         // Works for patients without an account too: IAM knows them by patientId.

@@ -34,6 +34,9 @@ public interface IConsentReadModel
     /// <summary>Consents of the professional over the patient that are ACTIVE now.</summary>
     Task<IReadOnlyList<ConsentSummary>> ListActiveAsync(Guid professionalId, Guid patientId, DateTimeOffset now, CancellationToken cancellationToken);
 
+    /// <summary>Every consent of the professional over the patient, most recent first.</summary>
+    Task<IReadOnlyList<ConsentSummary>> ListForPairAsync(Guid professionalId, Guid patientId, DateTimeOffset now, CancellationToken cancellationToken);
+
     /// <summary>ACTIVE consents whose validity already ended (input of the expiration job).</summary>
     Task<IReadOnlyList<Guid>> ListDueForExpirationAsync(DateTimeOffset now, int max, CancellationToken cancellationToken);
 }
