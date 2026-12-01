@@ -69,7 +69,7 @@ Trazabilidad: EP002, EP007 · US007–US012, US027–US029, US035 · TS003, TS00
 - Cadena por **paciente** (`chainKey = patientId`) para no bloquear escrituras concurrentes. (Decisión técnica abierta en el informe; usar esta opción salvo que se indique lo contrario.)
 - `BlockchainAnchoringJob` (diario, 00:10 UTC):
   1. Toma las entradas del día anterior.
-  2. Ordena las hojas por `(chainKey, sequence)`.
+  2. Ordena las hojas por `(chainKey, sequence)`. Cada hoja es `SHA-256(JCS(enlace firmado))`, es decir, cubre `chainKey`, `sequence`, `subjectType`, `subjectId`, `contentHash` y `previousHash` (así el anclaje también detecta reordenamientos o reencadenamientos).
   3. Calcula la raíz Merkle (SHA-256; si el número de hojas es impar, duplica la última).
   4. Combina la raíz con un salt aleatorio: `root = SHA-256(merkleRoot || salt)`.
   5. Llama a `anchor(periodId, root)` del contrato mediante **Nethereum** (JSON-RPC). La dirección y el ABI se leen de `Anchoring__DeploymentFile` (`deployments/localhost.json` del repo del contrato).
