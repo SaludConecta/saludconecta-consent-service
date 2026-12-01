@@ -29,6 +29,8 @@ public sealed class ConsentDbContext(DbContextOptions<ConsentDbContext> options)
 
     public DbSet<DeviceRegistration> DeviceRegistrations => Set<DeviceRegistration>();
 
+    public DbSet<Anchor> Anchors => Set<Anchor>();
+
     public DbSet<EvidenceEntry> EvidenceEntries => Set<EvidenceEntry>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();

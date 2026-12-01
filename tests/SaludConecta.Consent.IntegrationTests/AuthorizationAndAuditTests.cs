@@ -180,7 +180,8 @@ public sealed class AuthorizationAndAuditTests(ConsentApiFactory factory)
 
         var update = new NpgsqlCommand($"UPDATE access_records SET category = 'DOCUMENTS' WHERE record_id = '{recordId}'", connection);
 
-        await Assert.ThrowsAsync<PostgresException>(() => update.ExecuteNonQueryAsync(Cancellation));
+        var exception = await Assert.ThrowsAsync<PostgresException>(() => update.ExecuteNonQueryAsync(Cancellation));
+        Assert.Contains("insert-only", exception.MessageText, StringComparison.Ordinal);
     }
 
     [Fact] // US015 cabecera del paciente

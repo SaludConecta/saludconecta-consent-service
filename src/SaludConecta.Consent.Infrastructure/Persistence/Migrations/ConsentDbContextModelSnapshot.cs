@@ -26,7 +26,7 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("request_id");
 
                     b.Property<Guid?>("ConsentId")
                         .HasColumnType("uuid")
@@ -96,7 +96,7 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("record_id");
 
                     b.Property<DateTimeOffset>("AccessedAt")
                         .HasColumnType("timestamp with time zone")
@@ -249,7 +249,7 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("emergency_access_id");
 
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("timestamp with time zone")
@@ -321,6 +321,67 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_emergency_accesses_professional_id_patient_id_ends_at");
 
                     b.ToTable("emergency_accesses", (string)null);
+                });
+
+            modelBuilder.Entity("SaludConecta.Consent.Domain.Integrity.Anchor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("anchor_id");
+
+                    b.Property<DateTimeOffset?>("AnchoredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("anchored_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("LeafCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("leaf_count");
+
+                    b.Property<string>("MerkleRoot")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("merkle_root");
+
+                    b.Property<long>("PeriodId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("period_id");
+
+                    b.Property<string>("Root")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("root");
+
+                    b.Property<string>("Salt")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("salt");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TransactionHash")
+                        .HasMaxLength(66)
+                        .HasColumnType("character varying(66)")
+                        .HasColumnName("transaction_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_anchors");
+
+                    b.HasIndex("PeriodId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_anchors_period_id");
+
+                    b.ToTable("anchors", (string)null);
                 });
 
             modelBuilder.Entity("SaludConecta.Consent.Domain.Integrity.EvidenceEntry", b =>
@@ -408,7 +469,7 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                     b.Property<string>("Token")
                         .HasMaxLength(4096)
                         .HasColumnType("character varying(4096)")
-                        .HasColumnName("token");
+                        .HasColumnName("device_token");
 
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uuid")
@@ -438,7 +499,7 @@ namespace SaludConecta.Consent.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnName("notification_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")

@@ -24,3 +24,20 @@ internal sealed class EvidenceEntryConfiguration : IEntityTypeConfiguration<Evid
         builder.HasIndex(entry => entry.AnchorId);
     }
 }
+
+internal sealed class AnchorConfiguration : IEntityTypeConfiguration<Domain.Integrity.Anchor>
+{
+    public void Configure(EntityTypeBuilder<Domain.Integrity.Anchor> builder)
+    {
+        builder.ToTable("anchors");
+        builder.HasKey(anchor => anchor.Id);
+        builder.Property(anchor => anchor.Id).HasColumnName("anchor_id").ValueGeneratedNever();
+        builder.Property(anchor => anchor.MerkleRoot).HasMaxLength(64);
+        builder.Property(anchor => anchor.Salt).HasMaxLength(64);
+        builder.Property(anchor => anchor.Root).HasMaxLength(64);
+        builder.Property(anchor => anchor.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(anchor => anchor.TransactionHash).HasMaxLength(66);
+        builder.Ignore(anchor => anchor.Period);
+        builder.HasIndex(anchor => anchor.PeriodId).IsUnique();
+    }
+}

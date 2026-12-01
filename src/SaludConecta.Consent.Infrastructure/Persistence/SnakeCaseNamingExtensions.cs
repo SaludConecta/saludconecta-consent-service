@@ -1,18 +1,25 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace SaludConecta.Consent.Infrastructure.Persistence;
 
 internal static class SnakeCaseNamingExtensions
 {
-    /// <summary>Applies snake_case to columns, keys, indexes and foreign keys (tables are named explicitly).</summary>
+    /// <summary>
+    /// Applies snake_case to columns, keys, indexes and foreign keys (tables are named explicitly). Column names set
+    /// with HasColumnName (e.g. record_id) are kept.
+    /// </summary>
     public static void ApplySnakeCaseNames(this ModelBuilder modelBuilder)
     {
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {
             foreach (var property in entity.GetProperties())
             {
-                property.SetColumnName(ToSnakeCase(property.Name));
+                if (property.FindAnnotation(RelationalAnnotationNames.ColumnName) is null)
+                {
+                    property.SetColumnName(ToSnakeCase(property.Name));
+                }
             }
 
             foreach (var key in entity.GetKeys())

@@ -27,10 +27,22 @@ En `Development` se aplican las migraciones al iniciar. Los JWT se validan con e
 - OpenAPI: http://localhost:5102/openapi/v1.json
 - Health: http://localhost:5102/health
 
+### Anclaje blockchain en local
+El job `BlockchainAnchoringJob` corre a las 00:10 UTC y ancla el día anterior. Para la demo, en `Development`, `POST /dev/anchoring/run?date=YYYY-MM-DD` ejecuta el anclaje en el momento. Necesita un token válido; si se omite `date`, ancla el día UTC actual. El contrato acepta una sola raíz por día, así que las entradas que se escriban después en ese mismo día quedan como `MATCH_PENDING_ANCHOR`.
+
+```bash
+(cd ../saludconecta-contracts/local-env && docker compose --profile blockchain up -d)   # nodo Hardhat + despliegue
+export Anchoring__RpcUrl=http://localhost:8545
+export Anchoring__DeploymentFile=../../../saludconecta-anchoring-contract/deployments/localhost.json   # relativo a src/SaludConecta.Consent.Interfaces
+export Anchoring__PrivateKey=<clave de la cuenta "anchorer">   # en local: cuenta #0 de prueba de Hardhat (ver docker-compose.yml)
+```
+Si `Anchoring__*` no está configurado, el job no se registra: las entradas se verifican como `MATCH_PENDING_ANCHOR` y `/dev/anchoring/run` responde 503.
+
 ## Tests
 ```bash
-dotnet test        # unitarias + integración (PostgreSQL y RabbitMQ reales con Testcontainers; IAM simulado)
+dotnet test        # unitarias + integración (PostgreSQL y RabbitMQ reales con Testcontainers; IAM, FCM y la red simulados)
 ```
+`HardhatAnchoringLedgerTests` prueba el adaptador Nethereum contra un nodo Hardhat real. Se omite si no hay un nodo en `HARDHAT_RPC_URL` (por defecto `http://127.0.0.1:8545`; se puede levantar con `npx hardhat node` en `../saludconecta-anchoring-contract`).
 
 ## Migraciones
 ```bash
@@ -48,5 +60,11 @@ Variables de entorno según `../saludconecta-contracts/local-env/README.md`:
 | `Services__Iam` | URL interna de IAM |
 | `ServiceClient__ClientId/ClientSecret` | Credenciales para el token de servicio |
 | `Database__MigrateOnStartup` | Aplica migraciones al iniciar (activo en Development) |
+| `Evidence__SigningKeyPath` | Clave ECDSA P-256 (PEM) que firma la evidencia. En Development, si está vacía, se genera una clave local en `keys/` |
+| `Anchoring__RpcUrl/DeploymentFile/PrivateKey` | Nodo JSON-RPC, `deployments/localhost.json` (dirección y ABI) y clave de la cuenta "anchorer" |
+| `Anchoring__Enabled/RunAtUtc` | Job diario de anclaje (por defecto, activo a las `00:10` UTC) |
+| `Firebase__CredentialsPath` | Cuenta de servicio de FCM. Vacío: no se envía push y solo se usa la bandeja |
+| `Notifications__EmergencyOveruseThreshold/WindowHours` | Aviso de uso excesivo del acceso de emergencia (por defecto, más de 3 usos en 24 h) |
+| `Consumers__Enabled`, `Outbox__DispatcherEnabled` | Consumo y publicación de eventos en RabbitMQ |
 
 Documentación completa del servicio y reglas: [AGENTS.md](AGENTS.md).

@@ -14,6 +14,7 @@ using SaludConecta.Consent.Domain.Emergency;
 using SaludConecta.Consent.Domain.Integrity;
 using SaludConecta.Consent.Domain.Notifications;
 using SaludConecta.Consent.Domain.Professionals;
+using SaludConecta.Consent.Infrastructure.Blockchain;
 using SaludConecta.Consent.Infrastructure.Iam;
 using SaludConecta.Consent.Infrastructure.Integrity;
 using SaludConecta.Consent.Infrastructure.Jobs;
@@ -86,6 +87,21 @@ public static class DependencyInjection
         services.AddScoped<IEvidenceRecorder>(provider => provider.GetRequiredService<EvidenceRecorder>());
         services.AddScoped<EvidenceChainWriter>();
         services.AddScoped<IEvidenceEntryRepository, EvidenceEntryRepository>();
+        services.AddScoped<IAnchorRepository, AnchorRepository>();
+        var anchoring = configuration.GetSection(AnchoringOptions.SectionName).Get<AnchoringOptions>() ?? new AnchoringOptions();
+        services.AddSingleton(anchoring);
+        if (anchoring.IsConfigured)
+        {
+            services.AddSingleton<IAnchoringLedger, NethereumAnchoringLedger>();
+            if (anchoring.Enabled)
+            {
+                services.AddHostedService<BlockchainAnchoringJob>();
+            }
+        }
+        else
+        {
+            services.AddSingleton<IAnchoringLedger, UnconfiguredAnchoringLedger>();
+        }
     }
 
     private static void AddMessaging(IServiceCollection services, IConfiguration configuration)
