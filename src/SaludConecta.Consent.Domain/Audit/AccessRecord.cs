@@ -103,4 +103,14 @@ public interface IAccessRecordRepository
     void Add(AccessRecord record);
 
     Task<AccessRecord?> FindAsync(Guid recordId, CancellationToken cancellationToken);
+
+    /// <summary>Accesses to the patient's information, most recent first; [from, to) and establishment are optional.</summary>
+    Task<(IReadOnlyList<AccessRecord> Items, int Total)> ListForPatientAsync(
+        Guid patientId,
+        DateTimeOffset? from,
+        DateTimeOffset? to,
+        Guid? establishmentId,
+        int skip,
+        int take,
+        CancellationToken cancellationToken);
 }

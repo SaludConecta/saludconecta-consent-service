@@ -59,8 +59,10 @@ public sealed class EvidenceChainTests(ConsentApiFactory factory)
         var update = new NpgsqlCommand($"UPDATE evidence_entries SET content_hash = repeat('f', 64) WHERE chain_key = '{chainKey}'", connection);
         var delete = new NpgsqlCommand($"DELETE FROM evidence_entries WHERE chain_key = '{chainKey}'", connection);
 
-        await Assert.ThrowsAsync<PostgresException>(() => update.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<PostgresException>(() => delete.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+        var updateError = await Assert.ThrowsAsync<PostgresException>(() => update.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+        var deleteError = await Assert.ThrowsAsync<PostgresException>(() => delete.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+        Assert.Contains("insert-only", updateError.MessageText, StringComparison.Ordinal);
+        Assert.Contains("insert-only", deleteError.MessageText, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -74,7 +76,8 @@ public sealed class EvidenceChainTests(ConsentApiFactory factory)
         var setAnchor = new NpgsqlCommand($"UPDATE evidence_entries SET anchor_id = gen_random_uuid() WHERE chain_key = '{chainKey}'", connection);
 
         Assert.Equal(1, await setAnchor.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<PostgresException>(() => setAnchor.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+        var error = await Assert.ThrowsAsync<PostgresException>(() => setAnchor.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+        Assert.Contains("insert-only", error.MessageText, StringComparison.Ordinal);
     }
 
     private static JsonObject Content(string value) => new() { ["value"] = value };
