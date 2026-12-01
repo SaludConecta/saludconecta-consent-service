@@ -4,10 +4,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SaludConecta.Consent.Application.Abstractions;
 using SaludConecta.Consent.Application.Consents;
+using SaludConecta.Consent.Application.IntegrationEvents;
 using SaludConecta.Consent.Application.Integrity;
+using SaludConecta.Consent.Application.Professionals;
+using SaludConecta.Consent.Domain.Audit;
 using SaludConecta.Consent.Domain.Consents;
 using SaludConecta.Consent.Domain.Emergency;
 using SaludConecta.Consent.Domain.Integrity;
+using SaludConecta.Consent.Domain.Professionals;
 using SaludConecta.Consent.Infrastructure.Iam;
 using SaludConecta.Consent.Infrastructure.Integrity;
 using SaludConecta.Consent.Infrastructure.Jobs;
@@ -49,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<IConsentRepository, ConsentRepository>();
         services.AddScoped<IConsentReadModel, ConsentReadModel>();
         services.AddScoped<IEmergencyAccessRepository, EmergencyAccessRepository>();
+        services.AddScoped<IAccessRecordRepository, AccessRecordRepository>();
+        services.AddScoped<IProfessionalDeactivationRepository, ProfessionalDeactivationRepository>();
         services.Configure<ConsentExpirationOptions>(configuration.GetSection(ConsentExpirationOptions.SectionName));
         if (configuration.GetValue(ConsentExpirationOptions.SectionName + ":Enabled", true))
         {
@@ -75,6 +81,17 @@ public static class DependencyInjection
         if (configuration.GetValue(OutboxOptions.SectionName + ":DispatcherEnabled", true))
         {
             services.AddHostedService<OutboxDispatcher>();
+        }
+
+        services.Configure<ConsumerOptions>(configuration.GetSection(ConsumerOptions.SectionName));
+        services.AddEventSubscription<ProfessionalDeactivatedPayload>(
+            "ProfessionalDeactivatedEvent",
+            (provider, payload, _, cancellationToken) => provider
+                .GetRequiredService<ICommandHandler<RecordProfessionalDeactivationCommand, Unit>>()
+                .HandleAsync(new RecordProfessionalDeactivationCommand(payload.AccountId, payload.EstablishmentId, payload.DeactivatedAt), cancellationToken));
+        if (configuration.GetValue(ConsumerOptions.SectionName + ":Enabled", true))
+        {
+            services.AddHostedService<RabbitMqConsumerHost>();
         }
     }
 

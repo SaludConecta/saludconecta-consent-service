@@ -4,6 +4,7 @@ using SaludConecta.Consent.Application.Emergency;
 using SaludConecta.Consent.Application.Exceptions;
 using SaludConecta.Consent.Application.IntegrationEvents;
 using SaludConecta.Consent.Domain.Emergency;
+using SaludConecta.Consent.Domain.Professionals;
 using static SaludConecta.Consent.UnitTests.Domain.ConsentTestData;
 
 namespace SaludConecta.Consent.UnitTests.Application;
@@ -12,6 +13,7 @@ public sealed class CreateEmergencyAccessCommandHandlerTests
 {
     private readonly Mock<IEmergencyAccessRepository> _emergencyAccesses = new();
     private readonly Mock<ICredentialVerifier> _credentials = new();
+    private readonly Mock<IProfessionalDeactivationRepository> _deactivations = new();
     private readonly TransactionSpy _transaction = new();
 
     [Fact]
@@ -60,6 +62,15 @@ public sealed class CreateEmergencyAccessCommandHandlerTests
         _credentials.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task Should_ForbidWithoutCallingIam_When_ProfessionalIsDeactivated()
+    {
+        _deactivations.Setup(d => d.IsDeactivatedAsync(ProfessionalId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => CreateHandler().HandleAsync(Command(), CancellationToken.None));
+        _credentials.VerifyNoOtherCalls();
+    }
+
     private static CreateEmergencyAccessCommand Command() => new(
         ProfessionalId,
         EstablishmentId,
@@ -78,6 +89,7 @@ public sealed class CreateEmergencyAccessCommandHandlerTests
             _emergencyAccesses.Object,
             directory.Object,
             _credentials.Object,
+            _deactivations.Object,
             _transaction,
             _transaction.UnitOfWork.Object,
             HandlerFixtures.People(directory),

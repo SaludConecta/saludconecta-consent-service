@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SaludConecta.Consent.Application.Exceptions;
 using SaludConecta.Consent.Domain.Common;
+using SaludConecta.Consent.Infrastructure.Persistence;
 
 namespace SaludConecta.Consent.Interfaces.Middleware;
 
@@ -27,12 +28,20 @@ public sealed class ExceptionToProblemDetailsHandler(
                 Problem(StatusCodes.Status409Conflict, "Conflicto con el estado actual", exception.Message),
             AccountLockedException => Problem(StatusCodes.Status423Locked, "Cuenta bloqueada temporalmente", exception.Message),
             DependencyUnavailableException => Problem(StatusCodes.Status503ServiceUnavailable, "Servicio no disponible", exception.Message),
+            _ when DatabaseExceptions.IsUnavailable(exception) => Problem(
+                StatusCodes.Status503ServiceUnavailable,
+                "Servicio no disponible",
+                "No se pudo confirmar la operación porque el almacenamiento no está disponible."),
             _ => null,
         };
 
         if (exception is DependencyUnavailableException unavailable)
         {
             logger.LogWarning(unavailable.Cause, "Dependency unavailable processing {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+        }
+        else if (problem?.Status == StatusCodes.Status503ServiceUnavailable)
+        {
+            logger.LogError(exception, "Database unavailable processing {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
         }
 
         if (problem is null)
