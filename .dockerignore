@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/keys/
+**/*.pem
+**/TestResults/
+tests/
+.git/
+.github/
+.claude/
+*.md
+Dockerfile
+.dockerignore
