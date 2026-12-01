@@ -3,10 +3,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SaludConecta.Consent.Application.Abstractions;
+using SaludConecta.Consent.Application.Consents;
 using SaludConecta.Consent.Application.Integrity;
+using SaludConecta.Consent.Domain.Consents;
 using SaludConecta.Consent.Domain.Integrity;
 using SaludConecta.Consent.Infrastructure.Iam;
 using SaludConecta.Consent.Infrastructure.Integrity;
+using SaludConecta.Consent.Infrastructure.Jobs;
 using SaludConecta.Consent.Infrastructure.Messaging;
 using SaludConecta.Consent.Infrastructure.Observability;
 using SaludConecta.Consent.Infrastructure.Persistence;
@@ -29,10 +32,26 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         AddIntegrity(services, configuration);
+        AddConsents(services, configuration);
 
         AddMessaging(services, configuration);
         AddIamClients(services, configuration);
         return services;
+    }
+
+    private static void AddConsents(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddScoped<AccessRequestRepository>();
+        services.AddScoped<IAccessRequestRepository>(provider => provider.GetRequiredService<AccessRequestRepository>());
+        services.AddScoped<IAccessRequestQueries>(provider => provider.GetRequiredService<AccessRequestRepository>());
+        services.AddScoped<IConsentEventStore, ConsentEventStore>();
+        services.AddScoped<IConsentRepository, ConsentRepository>();
+        services.AddScoped<IConsentReadModel, ConsentReadModel>();
+        services.Configure<ConsentExpirationOptions>(configuration.GetSection(ConsentExpirationOptions.SectionName));
+        if (configuration.GetValue(ConsentExpirationOptions.SectionName + ":Enabled", true))
+        {
+            services.AddHostedService<ConsentExpirationJob>();
+        }
     }
 
     private static void AddIntegrity(IServiceCollection services, IConfiguration configuration)

@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using SaludConecta.Consent.Application.Abstractions;
+using SaludConecta.Consent.Application.People;
 
 namespace SaludConecta.Consent.Application;
 
@@ -22,6 +23,7 @@ public static class DependencyInjection
             }
         }
 
+        services.AddScoped<PeopleResolver>();
         return services;
     }
 }
