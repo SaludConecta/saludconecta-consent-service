@@ -6,16 +6,19 @@ using SaludConecta.Consent.Application.Abstractions;
 using SaludConecta.Consent.Application.Consents;
 using SaludConecta.Consent.Application.IntegrationEvents;
 using SaludConecta.Consent.Application.Integrity;
+using SaludConecta.Consent.Application.Notifications;
 using SaludConecta.Consent.Application.Professionals;
 using SaludConecta.Consent.Domain.Audit;
 using SaludConecta.Consent.Domain.Consents;
 using SaludConecta.Consent.Domain.Emergency;
 using SaludConecta.Consent.Domain.Integrity;
+using SaludConecta.Consent.Domain.Notifications;
 using SaludConecta.Consent.Domain.Professionals;
 using SaludConecta.Consent.Infrastructure.Iam;
 using SaludConecta.Consent.Infrastructure.Integrity;
 using SaludConecta.Consent.Infrastructure.Jobs;
 using SaludConecta.Consent.Infrastructure.Messaging;
+using SaludConecta.Consent.Infrastructure.Notifications;
 using SaludConecta.Consent.Infrastructure.Observability;
 using SaludConecta.Consent.Infrastructure.Persistence;
 using SaludConecta.Consent.Infrastructure.Persistence.Repositories;
@@ -55,6 +58,19 @@ public static class DependencyInjection
         services.AddScoped<IEmergencyAccessRepository, EmergencyAccessRepository>();
         services.AddScoped<IAccessRecordRepository, AccessRecordRepository>();
         services.AddScoped<IProfessionalDeactivationRepository, ProfessionalDeactivationRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IDeviceRegistrationRepository, DeviceRegistrationRepository>();
+        services.AddSingleton(configuration.GetSection(NotificationSettings.SectionName).Get<NotificationSettings>() ?? new NotificationSettings());
+        var firebase = configuration.GetSection(FirebaseOptions.SectionName).Get<FirebaseOptions>() ?? new FirebaseOptions();
+        if (string.IsNullOrWhiteSpace(firebase.CredentialsPath))
+        {
+            services.AddSingleton<IPushNotificationSender, DisabledPushNotificationSender>();
+        }
+        else
+        {
+            services.AddSingleton(firebase);
+            services.AddSingleton<IPushNotificationSender, FirebasePushNotificationSender>();
+        }
         services.Configure<ConsentExpirationOptions>(configuration.GetSection(ConsentExpirationOptions.SectionName));
         if (configuration.GetValue(ConsentExpirationOptions.SectionName + ":Enabled", true))
         {
@@ -89,6 +105,7 @@ public static class DependencyInjection
             (provider, payload, _, cancellationToken) => provider
                 .GetRequiredService<ICommandHandler<RecordProfessionalDeactivationCommand, Unit>>()
                 .HandleAsync(new RecordProfessionalDeactivationCommand(payload.AccountId, payload.EstablishmentId, payload.DeactivatedAt), cancellationToken));
+        services.AddNotificationSubscriptions();
         if (configuration.GetValue(ConsumerOptions.SectionName + ":Enabled", true))
         {
             services.AddHostedService<RabbitMqConsumerHost>();
