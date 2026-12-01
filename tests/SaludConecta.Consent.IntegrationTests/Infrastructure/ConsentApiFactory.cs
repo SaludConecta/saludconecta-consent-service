@@ -68,6 +68,8 @@ public sealed class ConsentApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("RabbitMq:Password", RabbitPassword);
         builder.UseSetting("Outbox:PollingIntervalMilliseconds", "200");
         builder.UseSetting("Auth:JwksUrl", "http://jwks.invalid/.well-known/jwks.json");
+        builder.UseSetting("Evidence:AllowGeneratedLocalKey", "true");
+        builder.UseSetting("Evidence:LocalKeyPath", Path.Combine(Path.GetTempPath(), $"consent-it-{Guid.NewGuid():N}", "evidence.pem"));
 
         builder.ConfigureServices(services =>
         {

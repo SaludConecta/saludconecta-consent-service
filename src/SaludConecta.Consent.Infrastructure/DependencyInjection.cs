@@ -3,10 +3,14 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SaludConecta.Consent.Application.Abstractions;
+using SaludConecta.Consent.Application.Integrity;
+using SaludConecta.Consent.Domain.Integrity;
 using SaludConecta.Consent.Infrastructure.Iam;
+using SaludConecta.Consent.Infrastructure.Integrity;
 using SaludConecta.Consent.Infrastructure.Messaging;
 using SaludConecta.Consent.Infrastructure.Observability;
 using SaludConecta.Consent.Infrastructure.Persistence;
+using SaludConecta.Consent.Infrastructure.Persistence.Repositories;
 
 namespace SaludConecta.Consent.Infrastructure;
 
@@ -24,9 +28,21 @@ public static class DependencyInjection
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+        AddIntegrity(services, configuration);
+
         AddMessaging(services, configuration);
         AddIamClients(services, configuration);
         return services;
+    }
+
+    private static void AddIntegrity(IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<EvidenceOptions>(configuration.GetSection(EvidenceOptions.SectionName));
+        services.AddSingleton<IEvidenceSigner, EcdsaEvidenceSigner>();
+        services.AddScoped<EvidenceRecorder>();
+        services.AddScoped<IEvidenceRecorder>(provider => provider.GetRequiredService<EvidenceRecorder>());
+        services.AddScoped<EvidenceChainWriter>();
+        services.AddScoped<IEvidenceEntryRepository, EvidenceEntryRepository>();
     }
 
     private static void AddMessaging(IServiceCollection services, IConfiguration configuration)
