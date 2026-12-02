@@ -1,3 +1,5 @@
+using RabbitMQ.Client;
+
 namespace SaludConecta.Consent.Infrastructure.Messaging;
 
 public sealed class RabbitMqOptions
@@ -15,6 +17,23 @@ public sealed class RabbitMqOptions
     public string VirtualHost { get; set; } = "/";
 
     public string Exchange { get; set; } = "saludconecta.events";
+
+    /// <summary>
+    /// RabbitMq__UseTls: connect with AMQPS (TLS), as managed brokers such as CloudAMQP require (port 5671).
+    /// The server certificate is validated against <see cref="Host"/>.
+    /// </summary>
+    public bool UseTls { get; set; }
+
+    internal ConnectionFactory CreateConnectionFactory(string clientProvidedName) => new()
+    {
+        HostName = Host,
+        Port = Port,
+        UserName = Username,
+        Password = Password,
+        VirtualHost = VirtualHost,
+        ClientProvidedName = clientProvidedName,
+        Ssl = new SslOption { Enabled = UseTls, ServerName = Host },
+    };
 }
 
 public sealed class OutboxOptions

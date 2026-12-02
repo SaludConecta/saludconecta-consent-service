@@ -73,15 +73,7 @@ internal sealed class RabbitMqEventPublisher(IOptions<RabbitMqOptions> options, 
 
             if (_connection is not { IsOpen: true })
             {
-                var factory = new ConnectionFactory
-                {
-                    HostName = _options.Host,
-                    Port = _options.Port,
-                    UserName = _options.Username,
-                    Password = _options.Password,
-                    VirtualHost = _options.VirtualHost,
-                    ClientProvidedName = EventNaming.Producer,
-                };
+                var factory = _options.CreateConnectionFactory(EventNaming.Producer);
                 _connection = await factory.CreateConnectionAsync(cancellationToken);
                 logger.LogInformation("Connected to RabbitMQ at {Host}:{Port}", _options.Host, _options.Port);
             }
