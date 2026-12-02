@@ -133,16 +133,8 @@ internal sealed class RabbitMqConsumerHost(
 
     private async Task StartConsumingAsync(CancellationToken stoppingToken)
     {
-        var factory = new ConnectionFactory
-        {
-            HostName = _rabbit.Host,
-            Port = _rabbit.Port,
-            UserName = _rabbit.Username,
-            Password = _rabbit.Password,
-            VirtualHost = _rabbit.VirtualHost,
-            ClientProvidedName = EventNaming.Producer + "-consumers",
-            AutomaticRecoveryEnabled = true,
-        };
+        var factory = _rabbit.CreateConnectionFactory(EventNaming.Producer + "-consumers");
+        factory.AutomaticRecoveryEnabled = true;
         _connection = await factory.CreateConnectionAsync(stoppingToken);
         _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
         await _channel.BasicQosAsync(0, 10, false, stoppingToken);
